@@ -8,7 +8,8 @@
   ],
   "type": "module",
   "scripts": {
-    "typecheck": "tsc"
+    "typecheck": "tsc && tsc -p tsconfig.test.json",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
@@ -19,6 +20,10 @@
     ]
   },
   "dependencies": {
+    "cli-table3": "^0.6.5",
     "effect": "^3.22.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.10"
   }
 }
