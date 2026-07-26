@@ -1,3 +1,9 @@
 packages:
   - "packages/*"
   - "shared/*"
+
+# These run install scripts required by the pi core dependency chain
+# (@earendil-works/pi-coding-agent -> @google/genai -> protobufjs).
+allowBuilds:
+  "@google/genai": true
+  protobufjs: true

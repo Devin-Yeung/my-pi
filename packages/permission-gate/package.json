@@ -2,16 +2,20 @@
   "name": "@my-pi/permission-gate",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "Confirm before dangerous bash commands (rm -rf, sudo)",
-  "keywords": ["pi-package"],
-  "pi": {
-    "extensions": ["./src/index.ts"]
+  "keywords": [
+    "pi-package"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*"
   },
-  "scripts": {
-    "typecheck": "tsc"
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
   }
 }

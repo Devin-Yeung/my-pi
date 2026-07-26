@@ -26,17 +26,20 @@ checking.
 
 ```bash
 pnpm install            # installs deps and links workspace packages
-pnpm typecheck          # type-checks every package
+pnpm check              # typecheck + lint + format check — run before commit
+pnpm typecheck          # type-check every package
+pnpm lint               # oxlint (Rust, fast); pnpm lint:fix applies fixes
+pnpm format             # oxfmt (write); pnpm format:check is the CI gate
 ```
 
 ## Load extensions into pi
 
-| Goal | Command |
-|---|---|
-| Try a single extension | `pi -e ./packages/hello/src/index.ts` |
-| Load **all** extensions from this repo | `pi install ./` |
-| Pin into project settings (shared with team) | `pi install -l ./` |
-| Remove | `pi remove my-pi` |
+| Goal                                         | Command                               |
+| -------------------------------------------- | ------------------------------------- |
+| Try a single extension                       | `pi -e ./packages/hello/src/index.ts` |
+| Load **all** extensions from this repo       | `pi install ./`                       |
+| Pin into project settings (shared with team) | `pi install -l ./`                    |
+| Remove                                       | `pi remove my-pi`                     |
 
 `pi install ./` points at the repo in place — edits are picked up on `/reload`.
 

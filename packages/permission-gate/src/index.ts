@@ -1,7 +1,4 @@
-import {
-  isToolCallEventType,
-  type ExtensionAPI,
-} from "@earendil-works/pi-coding-agent";
+import { isToolCallEventType, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 /**
  * Asks for confirmation before running dangerous bash commands.

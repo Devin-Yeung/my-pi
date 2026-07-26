@@ -2,11 +2,13 @@
   "name": "@my-pi/hello",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "Demo extension: a hello tool + command, using shared utils",
-  "keywords": ["pi-package"],
-  "pi": {
-    "extensions": ["./src/index.ts"]
+  "keywords": [
+    "pi-package"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@my-pi/utils": "workspace:*"
@@ -15,7 +17,9 @@
     "@earendil-works/pi-coding-agent": "*",
     "typebox": "*"
   },
-  "scripts": {
-    "typecheck": "tsc"
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
   }
 }

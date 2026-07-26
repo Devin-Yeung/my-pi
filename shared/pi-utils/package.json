@@ -2,8 +2,8 @@
   "name": "@my-pi/utils",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "Shared helpers for my-pi extensions",
+  "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
