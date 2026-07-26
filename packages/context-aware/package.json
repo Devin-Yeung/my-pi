@@ -1,0 +1,25 @@
+{
+  "name": "@my-pi/context-aware",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Inject system-prompt guidance based on filesystem signals in the project root",
+  "keywords": [
+    "pi-package"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "devDependencies": {
+    "vitest": "^4.1.10"
+  }
+}
