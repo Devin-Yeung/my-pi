@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { formatFooterStatus, formatOpsSummary } from "../src/format";
 import { windowViews } from "../src/view";
-import { markerTheme, NOW, quotaWindow, subscriptionDetail } from "./helpers";
+import { markerTheme, NOW, quotaWindow, renderedShape, subscriptionDetail } from "./helpers";
 
 describe("formatFooterStatus", () => {
   it("under pace on both windows", () => {
-    expect(formatFooterStatus(subscriptionDetail(), markerTheme, NOW)).toMatchSnapshot();
+    const rendered = formatFooterStatus(subscriptionDetail(), markerTheme, NOW);
+    expect(renderedShape(rendered)).toMatchSnapshot();
   });
 
   it("over pace on the 5h window", () => {
     const detail = subscriptionDetail({
       quota_5_hour: quotaWindow({ usage_percentage: 0.9, used_flows: 90, remaining_flows: 10 }),
     });
-    expect(formatFooterStatus(detail, markerTheme, NOW)).toMatchSnapshot();
+    expect(renderedShape(formatFooterStatus(detail, markerTheme, NOW))).toMatchSnapshot();
   });
 
   it("unknown pace when resets_at is null", () => {
@@ -20,18 +21,19 @@ describe("formatFooterStatus", () => {
       quota_5_hour: quotaWindow({ resets_at: null }),
       quota_7_day: quotaWindow({ resets_at: null }),
     });
-    expect(formatFooterStatus(detail, markerTheme, NOW)).toMatchSnapshot();
+    expect(renderedShape(formatFooterStatus(detail, markerTheme, NOW))).toMatchSnapshot();
   });
 
   it("appends a warning when the account is not healthy", () => {
     const detail = subscriptionDetail({ account_status: "monitored" });
-    expect(formatFooterStatus(detail, markerTheme, NOW)).toMatchSnapshot();
+    expect(renderedShape(formatFooterStatus(detail, markerTheme, NOW))).toMatchSnapshot();
   });
 });
 
 describe("formatOpsSummary", () => {
   it("healthy account with fractional flows", () => {
-    expect(formatOpsSummary(subscriptionDetail(), markerTheme, NOW)).toMatchSnapshot();
+    const rendered = formatOpsSummary(subscriptionDetail(), markerTheme, NOW);
+    expect(renderedShape(rendered)).toMatchSnapshot();
   });
 
   it("unstarted windows and a banned account", () => {
@@ -50,7 +52,7 @@ describe("formatOpsSummary", () => {
         remaining_flows: 1000,
       }),
     });
-    expect(formatOpsSummary(detail, markerTheme, NOW)).toMatchSnapshot();
+    expect(renderedShape(formatOpsSummary(detail, markerTheme, NOW))).toMatchSnapshot();
   });
 });
 

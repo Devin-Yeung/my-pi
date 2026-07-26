@@ -6,6 +6,35 @@ export const markerTheme = {
   fg: (color: string, text: string) => `<${color}>${text}</${color}>`,
 } as unknown as Theme;
 
+const MARKER = /<(\w+)>([\s\S]*?)<\/\1>/g;
+
+/** Rendered text without color markers — the pure layout. */
+export function stripColors(rendered: string): string {
+  return rendered.replace(MARKER, "$2");
+}
+
+/**
+ * Color markers parsed into compact `color:text` segments, one array per
+ * non-empty line, e.g. `[["text:5h ", "success:12%", ...], ...]`.
+ */
+export function colorsByLine(rendered: string): string[][] {
+  return rendered
+    .split("\n")
+    .map((line) => [...line.matchAll(MARKER)].map((m) => `${m[1]}:${m[2]}`))
+    .filter((segments) => segments.length > 0);
+}
+
+/**
+ * Snapshot-friendly view of a rendered string: `layout` shows the visible
+ * text, `colors` shows which segments got which theme color.
+ */
+export function renderedShape(rendered: string): {
+  layout: string;
+  colors: string[][];
+} {
+  return { layout: stripColors(rendered), colors: colorsByLine(rendered) };
+}
+
 /** Fixed "now": 2025-06-15 12:00 UTC (TZ is pinned to UTC in vitest.config.ts). */
 export const NOW = Date.parse("2025-06-15T12:00:00Z");
 
