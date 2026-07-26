@@ -85,16 +85,25 @@ export function formatUsageAgainstExpected(used: number, expected: number | null
   return `${used}%/${expected}%/100%`;
 }
 
-/** Under pace → success (green); over pace → error (red); unknown/on-pace → dim. */
+/**
+ * Pace Mark with only the used% pace-colored; the rest stays theme text
+ * so ANSI `\x1b[39m` resets do not leak terminal-default into the notify body.
+ * Under pace → success; over pace → error; unknown/on-pace → dim.
+ */
 export function colorPaceMark(
   theme: Theme,
   used: number,
   expected: number | null,
-  text: string,
 ): string {
-  if (expected === null || used === expected) return theme.fg("dim", text);
-  if (used < expected) return theme.fg("success", text);
-  return theme.fg("error", text);
+  const usedText = `${used}%`;
+  const usedColored =
+    expected === null || used === expected
+      ? theme.fg("dim", usedText)
+      : used < expected
+        ? theme.fg("success", usedText)
+        : theme.fg("error", usedText);
+  if (expected === null) return usedColored;
+  return `${usedColored}${theme.fg("text", `/${expected}%/100%`)}`;
 }
 
 function formatWindowFooter(
@@ -107,8 +116,7 @@ function formatWindowFooter(
 ): string {
   const used = usagePercent(window.usage_percentage);
   const expected = expectedUsagePercent(window.resets_at, windowMs, nowMs, { excludeSleep });
-  const mark = `${label} ${formatUsageAgainstExpected(used, expected)}`;
-  return colorPaceMark(theme, used, expected, mark);
+  return `${theme.fg("text", `${label} `)}${colorPaceMark(theme, used, expected)}`;
 }
 
 export function formatFooterStatus(
@@ -162,6 +170,12 @@ function padVisible(text: string, width: number): string {
   return text + " ".repeat(Math.max(0, width - visibleWidth(text)));
 }
 
+/** Pad with theme text spaces so column gaps do not inherit terminal default after ANSI reset. */
+function padVisibleTheme(theme: Theme, text: string, width: number): string {
+  const pad = Math.max(0, width - visibleWidth(text));
+  return pad === 0 ? text : `${text}${theme.fg("text", " ".repeat(pad))}`;
+}
+
 type QuotaTableRow = {
   window: string;
   flows: string;
@@ -187,7 +201,7 @@ function buildQuotaTableRow(
     flows: `${formatFlows(window.used_flows)} / ${formatFlows(window.max_flows)}`,
     left: formatFlows(window.remaining_flows),
     pacePlain,
-    paceColored: colorPaceMark(theme, used, expected, pacePlain),
+    paceColored: colorPaceMark(theme, used, expected),
     resetsIn: formatTimeUntilReset(window.resets_at, nowMs),
   };
 }
@@ -215,15 +229,16 @@ function formatQuotaTable(theme: Theme, detail: SubscriptionDetail, nowMs: numbe
     ].join("  "),
   );
 
+  const gap = theme.fg("text", "  ");
   const body = rows.map((row) => {
     const cells = [
       theme.fg("text", padVisible(row.window, colWindow)),
       theme.fg("text", padVisible(row.flows, colFlows)),
       theme.fg("text", padVisible(row.left, colLeft)),
-      padVisible(row.paceColored, colPace),
+      padVisibleTheme(theme, row.paceColored, colPace),
       theme.fg("text", padVisible(row.resetsIn, colReset)),
     ];
-    return cells.join("  ");
+    return cells.join(gap);
   });
 
   return [header, ...body].join("\n");
