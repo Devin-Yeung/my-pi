@@ -163,7 +163,7 @@ export function formatTimeUntilReset(resetsAt: string | null, nowMs: number = Da
 }
 
 function visibleWidth(text: string): number {
-  return text.replace(/\x1b\[[0-9;]*m/g, "").length;
+  return text.replace(new RegExp(`${String.fromCharCode(0x1b)}\\[[0-9;]*m`, "g"), "").length;
 }
 
 function padVisible(text: string, width: number): string {
