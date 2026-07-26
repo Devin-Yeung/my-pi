@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.tsbuildinfo
+
+# pi runtime state (sessions, local installs, etc.)
+.pi/
+
+*.log
+.DS_Store
