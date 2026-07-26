@@ -25,8 +25,9 @@ export function colorsByLine(rendered: string): string[][] {
 }
 
 /**
- * Snapshot-friendly view of a rendered string: `layout` shows the visible
- * text, `colors` shows which segments got which theme color.
+ * Snapshot-friendly view of a rendered string. Prefer asserting `layout` and
+ * `colors` as separate snapshots so multi-line layout stays readable as a
+ * bare string rather than nested inside a JSON object.
  */
 export function renderedShape(rendered: string): {
   layout: string;

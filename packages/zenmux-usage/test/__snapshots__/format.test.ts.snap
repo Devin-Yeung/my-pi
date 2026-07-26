@@ -1,144 +1,142 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`formatFooterStatus > appends a warning when the account is not healthy 1`] = `
-{
-  "colors": [
-    [
-      "text:5h ",
-      "success:12%",
-      "text:/40%/100%",
-      "dim: · ",
-      "text:7d ",
-      "success:34%",
-      "text:/55%/100%",
-      "warning: · monitored",
-    ],
+exports[`formatFooterStatus > appends a warning when the account is not healthy > colors 1`] = `
+[
+  [
+    "text:5h ",
+    "success:12%",
+    "text:/40%/100%",
+    "dim: · ",
+    "text:7d ",
+    "success:34%",
+    "text:/55%/100%",
+    "warning: · monitored",
   ],
-  "layout": "5h 12%/40%/100% · 7d 34%/55%/100% · monitored",
-}
+]
 `;
 
-exports[`formatFooterStatus > over pace on the 5h window 1`] = `
-{
-  "colors": [
-    [
-      "text:5h ",
-      "error:90%",
-      "text:/40%/100%",
-      "dim: · ",
-      "text:7d ",
-      "success:34%",
-      "text:/55%/100%",
-    ],
+exports[`formatFooterStatus > appends a warning when the account is not healthy > layout 1`] = `"5h 12%/40%/100% · 7d 34%/55%/100% · monitored"`;
+
+exports[`formatFooterStatus > over pace on the 5h window > colors 1`] = `
+[
+  [
+    "text:5h ",
+    "error:90%",
+    "text:/40%/100%",
+    "dim: · ",
+    "text:7d ",
+    "success:34%",
+    "text:/55%/100%",
   ],
-  "layout": "5h 90%/40%/100% · 7d 34%/55%/100%",
-}
+]
 `;
 
-exports[`formatFooterStatus > under pace on both windows 1`] = `
-{
-  "colors": [
-    [
-      "text:5h ",
-      "success:12%",
-      "text:/40%/100%",
-      "dim: · ",
-      "text:7d ",
-      "success:34%",
-      "text:/55%/100%",
-    ],
+exports[`formatFooterStatus > over pace on the 5h window > layout 1`] = `"5h 90%/40%/100% · 7d 34%/55%/100%"`;
+
+exports[`formatFooterStatus > under pace on both windows > colors 1`] = `
+[
+  [
+    "text:5h ",
+    "success:12%",
+    "text:/40%/100%",
+    "dim: · ",
+    "text:7d ",
+    "success:34%",
+    "text:/55%/100%",
   ],
-  "layout": "5h 12%/40%/100% · 7d 34%/55%/100%",
-}
+]
 `;
 
-exports[`formatFooterStatus > unknown pace when resets_at is null 1`] = `
-{
-  "colors": [
-    [
-      "text:5h ",
-      "dim:12%",
-      "dim: · ",
-      "text:7d ",
-      "dim:12%",
-    ],
+exports[`formatFooterStatus > under pace on both windows > layout 1`] = `"5h 12%/40%/100% · 7d 34%/55%/100%"`;
+
+exports[`formatFooterStatus > unknown pace when resets_at is null > colors 1`] = `
+[
+  [
+    "text:5h ",
+    "dim:12%",
+    "dim: · ",
+    "text:7d ",
+    "dim:12%",
   ],
-  "layout": "5h 12% · 7d 12%",
-}
+]
 `;
 
-exports[`formatOpsSummary > healthy account with fractional flows 1`] = `
-{
-  "colors": [
-    [
-      "text:plan: pro · status: healthy · monthly: max 5000 flows",
-    ],
-    [
-      "dim:window",
-      "dim:flows",
-      "dim:left",
-      "dim:pace",
-      "dim:resets in",
-    ],
-    [
-      "text:5h",
-      "text:12 / 100",
-      "text:88",
-      "success:12%",
-      "text:/40%/100%",
-      "text:3h",
-    ],
-    [
-      "text:7d",
-      "text:340.25 / 1000",
-      "text:659.75",
-      "success:34%",
-      "text:/55%/100%",
-      "text:3d 2h",
-    ],
+exports[`formatFooterStatus > unknown pace when resets_at is null > layout 1`] = `"5h 12% · 7d 12%"`;
+
+exports[`formatOpsSummary > healthy account with fractional flows > colors 1`] = `
+[
+  [
+    "text:plan: pro · status: healthy · monthly: max 5000 flows",
   ],
-  "layout": "plan: pro · status: healthy · monthly: max 5000 flows
+  [
+    "dim:window",
+    "dim:flows",
+    "dim:left",
+    "dim:pace",
+    "dim:resets in",
+  ],
+  [
+    "text:5h",
+    "text:12 / 100",
+    "text:88",
+    "success:12%",
+    "text:/40%/100%",
+    "text:3h",
+  ],
+  [
+    "text:7d",
+    "text:340.25 / 1000",
+    "text:659.75",
+    "success:34%",
+    "text:/55%/100%",
+    "text:3d 2h",
+  ],
+]
+`;
+
+exports[`formatOpsSummary > healthy account with fractional flows > layout 1`] = `
+"plan: pro · status: healthy · monthly: max 5000 flows
 
 window  flows            left      pace                               resets in
-5h    12 / 100       88      12%/40%/100%  3h     
-7d    340.25 / 1000  659.75  34%/55%/100%  3d 2h  ",
-}
+5h    12 / 100       88      12%/40%/100%  3h
+7d    340.25 / 1000  659.75  34%/55%/100%  3d 2h"
 `;
 
-exports[`formatOpsSummary > unstarted windows and a banned account 1`] = `
-{
-  "colors": [
-    [
-      "text:plan: pro · status: banned · monthly: max 5000 flows",
-    ],
-    [
-      "dim:window",
-      "dim:flows",
-      "dim:left",
-      "dim:pace",
-      "dim:resets in",
-    ],
-    [
-      "text:5h",
-      "text:0 / 100",
-      "text:100",
-      "dim:0%",
-      "text:not started",
-    ],
-    [
-      "text:7d",
-      "text:0 / 100",
-      "text:1000",
-      "dim:0%",
-      "text:not started",
-    ],
+exports[`formatOpsSummary > unstarted windows and a banned account > colors 1`] = `
+[
+  [
+    "text:plan: pro · status: banned · monthly: max 5000 flows",
   ],
-  "layout": "plan: pro · status: banned · monthly: max 5000 flows
+  [
+    "dim:window",
+    "dim:flows",
+    "dim:left",
+    "dim:pace",
+    "dim:resets in",
+  ],
+  [
+    "text:5h",
+    "text:0 / 100",
+    "text:100",
+    "dim:0%",
+    "text:not started",
+  ],
+  [
+    "text:7d",
+    "text:0 / 100",
+    "text:1000",
+    "dim:0%",
+    "text:not started",
+  ],
+]
+`;
 
-window  flows      left    pace  resets in    
+exports[`formatOpsSummary > unstarted windows and a banned account > layout 1`] = `
+"plan: pro · status: banned · monthly: max 5000 flows
+
+window  flows      left    pace  resets in
 5h    0 / 100  100   0%    not started
-7d    0 / 100  1000  0%    not started",
-}
+7d    0 / 100  1000  0%    not started"
 `;
 
 exports[`windowViews > view model shape 1`] = `
