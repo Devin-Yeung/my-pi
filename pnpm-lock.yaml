@@ -39,6 +39,12 @@ importers:
         specifier: '*'
         version: 0.80.10(ws@8.21.1)(zod@4.4.3)
 
+  packages/zenmux-usage:
+    dependencies:
+      '@earendil-works/pi-coding-agent':
+        specifier: '*'
+        version: 0.80.10(ws@8.21.1)(zod@4.4.3)
+
   shared/pi-utils: {}
 
 packages:

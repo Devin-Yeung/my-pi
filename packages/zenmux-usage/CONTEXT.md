@@ -1,0 +1,29 @@
+# ZenMux Usage
+
+Surfaces the current ZenMux subscription's quota usage inside pi when a Management API Key is available.
+
+## Language
+
+**Subscription Detail**:
+A point-in-time snapshot of the current ZenMux account's plan, account status, Flow rates, and quota windows, returned by the management subscription-detail endpoint.
+_Avoid_: billing summary, account info, usage report
+
+**Flow**:
+ZenMux's billed usage unit. Quotas are measured in Flows (and their USD equivalent).
+_Avoid_: token, credit, request
+
+**Quota Window**:
+A usage cap over a time span that ZenMux enforces. Three windows exist: the 5-hour rolling window, the 7-day rolling window, and the monthly billing-cycle cap. Hitting any one rate-limits further requests.
+_Avoid_: limit, budget, allowance
+
+**Usage Percentage**:
+The fraction of a rolling Quota Window already consumed, in the range 0–1. Available for the 5-hour and 7-day windows only; the monthly window exposes caps without live usage.
+_Avoid_: utilization, progress, remaining ratio
+
+**Account Status**:
+ZenMux's health label for the account: healthy, monitored, abusive, suspended, or banned.
+_Avoid_: account state, health, ban status
+
+**Management API Key**:
+A ZenMux console key accepted by management endpoints. Distinct from a standard API key used for model inference.
+_Avoid_: API key, ZenMux key (unqualified)
