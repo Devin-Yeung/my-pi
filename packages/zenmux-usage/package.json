@@ -1,0 +1,29 @@
+{
+  "name": "@my-pi/zenmux-usage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Show ZenMux subscription quota usage in the pi footer and via /zenmux-usage",
+  "keywords": [
+    "pi-package"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  },
+  "dependencies": {
+    "cli-table3": "^0.6.5",
+    "effect": "^3.22.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.10"
+  }
+}
