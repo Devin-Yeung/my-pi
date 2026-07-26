@@ -19,11 +19,7 @@ export default function (pi: ExtensionAPI) {
 
   function renderFooter(ctx: ExtensionContext) {
     if (!lastDetail) return;
-    const theme = ctx.ui.theme;
-    const text = formatFooterStatus(lastDetail);
-    const colored =
-      lastDetail.account_status === "healthy" ? theme.fg("dim", text) : theme.fg("warning", text);
-    ctx.ui.setStatus(STATUS_KEY, colored);
+    ctx.ui.setStatus(STATUS_KEY, formatFooterStatus(lastDetail, ctx.ui.theme));
   }
 
   async function refresh(ctx: ExtensionContext): Promise<void> {
@@ -52,13 +48,13 @@ export default function (pi: ExtensionAPI) {
       if (result.kind === "ok") {
         lastDetail = result.detail;
         renderFooter(ctx);
-        ctx.ui.notify(formatOpsSummary(result.detail), "info");
+        ctx.ui.notify(formatOpsSummary(result.detail, ctx.ui.theme), "info");
         return;
       }
 
       if (lastDetail) {
         ctx.ui.notify(
-          `${result.message}\n\nShowing last successful snapshot:\n${formatOpsSummary(lastDetail)}`,
+          `${result.message}\n\nShowing last successful snapshot:\n${formatOpsSummary(lastDetail, ctx.ui.theme)}`,
           "warning",
         );
         return;

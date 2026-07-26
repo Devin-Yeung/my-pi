@@ -1,15 +1,128 @@
-import type { SubscriptionDetail } from "./types";
+import type { Theme } from "@earendil-works/pi-coding-agent";
+import type { RollingQuotaWindow, SubscriptionDetail } from "./types";
+
+export const FIVE_HOUR_MS = 5 * 60 * 60 * 1000;
+export const SEVEN_DAY_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** Local hour range [start, end) treated as unavailable for 7-day expected pace. */
+export const SLEEP_START_HOUR = 0;
+export const SLEEP_END_HOUR = 8;
 
 export function usagePercent(usagePercentage: number): number {
   return Math.round(usagePercentage * 100);
 }
 
-export function formatFooterStatus(detail: SubscriptionDetail): string {
-  const fiveHour = usagePercent(detail.quota_5_hour.usage_percentage);
-  const sevenDay = usagePercent(detail.quota_7_day.usage_percentage);
-  let text = `5h ${fiveHour}% · 7d ${sevenDay}%`;
+function isSleepHour(hour: number): boolean {
+  if (SLEEP_START_HOUR < SLEEP_END_HOUR) {
+    return hour >= SLEEP_START_HOUR && hour < SLEEP_END_HOUR;
+  }
+  // Wrap past midnight, e.g. 23–7
+  return hour >= SLEEP_START_HOUR || hour < SLEEP_END_HOUR;
+}
+
+/** Milliseconds of non-sleep local time in [startMs, endMs). */
+export function wakingMsBetween(startMs: number, endMs: number): number {
+  if (endMs <= startMs) return 0;
+  let waking = 0;
+  let cursor = startMs;
+  while (cursor < endMs) {
+    const date = new Date(cursor);
+    const hour = date.getHours();
+    const nextHourMs = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      hour + 1,
+      0,
+      0,
+      0,
+    ).getTime();
+    const sliceEnd = Math.min(endMs, nextHourMs);
+    if (!isSleepHour(hour)) {
+      waking += sliceEnd - cursor;
+    }
+    cursor = sliceEnd;
+  }
+  return waking;
+}
+
+export type ExpectedProgressOptions = {
+  /** When true, exclude local sleep hours from elapsed/total (7-day windows). */
+  excludeSleep: boolean;
+};
+
+/**
+ * Expected Usage Percentage (0–100) for a linear burn to 100% by resets_at.
+ * Null when resets_at is missing or unparseable.
+ */
+export function expectedUsagePercent(
+  resetsAt: string | null,
+  windowMs: number,
+  nowMs: number = Date.now(),
+  options: ExpectedProgressOptions = { excludeSleep: false },
+): number | null {
+  if (resetsAt === null) return null;
+  const resetMs = Date.parse(resetsAt);
+  if (!Number.isFinite(resetMs) || windowMs <= 0) return null;
+
+  const startMs = resetMs - windowMs;
+  const clampedNow = Math.min(Math.max(nowMs, startMs), resetMs);
+
+  if (options.excludeSleep) {
+    const totalWaking = wakingMsBetween(startMs, resetMs);
+    if (totalWaking <= 0) return 0;
+    const elapsedWaking = wakingMsBetween(startMs, clampedNow);
+    return Math.round((elapsedWaking / totalWaking) * 100);
+  }
+
+  const elapsedMs = clampedNow - startMs;
+  return Math.round((elapsedMs / windowMs) * 100);
+}
+
+/** `used%/expected%/100%`, or just `used%` when expected is unknown. */
+export function formatUsageAgainstExpected(used: number, expected: number | null): string {
+  if (expected === null) return `${used}%`;
+  return `${used}%/${expected}%/100%`;
+}
+
+/** Under pace → success (green); over pace → error (red); unknown/on-pace → dim. */
+export function colorPaceMark(
+  theme: Theme,
+  used: number,
+  expected: number | null,
+  text: string,
+): string {
+  if (expected === null || used === expected) return theme.fg("dim", text);
+  if (used < expected) return theme.fg("success", text);
+  return theme.fg("error", text);
+}
+
+function formatWindowFooter(
+  theme: Theme,
+  label: string,
+  window: RollingQuotaWindow,
+  windowMs: number,
+  nowMs: number,
+  excludeSleep: boolean,
+): string {
+  const used = usagePercent(window.usage_percentage);
+  const expected = expectedUsagePercent(window.resets_at, windowMs, nowMs, { excludeSleep });
+  const mark = `${label} ${formatUsageAgainstExpected(used, expected)}`;
+  return colorPaceMark(theme, used, expected, mark);
+}
+
+export function formatFooterStatus(
+  detail: SubscriptionDetail,
+  theme: Theme,
+  nowMs: number = Date.now(),
+): string {
+  const sep = theme.fg("dim", " · ");
+  let text = [
+    formatWindowFooter(theme, "5h", detail.quota_5_hour, FIVE_HOUR_MS, nowMs, false),
+    formatWindowFooter(theme, "7d", detail.quota_7_day, SEVEN_DAY_MS, nowMs, true),
+  ].join(sep);
   if (detail.account_status !== "healthy") {
-    text += ` · ${detail.account_status}`;
+    text += theme.fg("warning", ` · ${detail.account_status}`);
   }
   return text;
 }
@@ -18,19 +131,53 @@ function formatFlows(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
 
-function formatReset(resetsAt: string | null): string {
-  return resetsAt ?? "not started";
+/** Relative time until reset, e.g. `1d 16h`, `3h 45m`, `12m`. */
+export function formatTimeUntilReset(resetsAt: string | null, nowMs: number = Date.now()): string {
+  if (resetsAt === null) return "not started";
+  const resetMs = Date.parse(resetsAt);
+  if (!Number.isFinite(resetMs)) return "unknown";
+
+  const remainingMs = resetMs - nowMs;
+  if (remainingMs <= 0) return "due";
+
+  const totalMinutes = Math.floor(remainingMs / 60_000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) {
+    return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
+  }
+  if (hours > 0) {
+    return minutes > 0 ? `${hours}h ${minutes}m` : `${hours}h`;
+  }
+  return `${minutes}m`;
 }
 
-export function formatOpsSummary(detail: SubscriptionDetail): string {
-  const five = detail.quota_5_hour;
-  const seven = detail.quota_7_day;
-  const monthly = detail.quota_monthly;
+function formatRollingSummary(
+  theme: Theme,
+  label: string,
+  window: RollingQuotaWindow,
+  windowMs: number,
+  nowMs: number,
+  excludeSleep: boolean,
+): string {
+  const used = usagePercent(window.usage_percentage);
+  const expected = expectedUsagePercent(window.resets_at, windowMs, nowMs, { excludeSleep });
+  const pace = colorPaceMark(theme, used, expected, formatUsageAgainstExpected(used, expected));
+  return `${label}: ${formatFlows(window.used_flows)} / ${formatFlows(window.max_flows)} flows (${formatFlows(window.remaining_flows)} left), ${pace}, resets in ${formatTimeUntilReset(window.resets_at, nowMs)}`;
+}
+
+export function formatOpsSummary(
+  detail: SubscriptionDetail,
+  theme: Theme,
+  nowMs: number = Date.now(),
+): string {
   return [
     `plan: ${detail.plan.tier}`,
     `status: ${detail.account_status}`,
-    `5h: ${formatFlows(five.used_flows)} / ${formatFlows(five.max_flows)} flows (${formatFlows(five.remaining_flows)} left), ${usagePercent(five.usage_percentage)}%, resets ${formatReset(five.resets_at)}`,
-    `7d: ${formatFlows(seven.used_flows)} / ${formatFlows(seven.max_flows)} flows (${formatFlows(seven.remaining_flows)} left), ${usagePercent(seven.usage_percentage)}%, resets ${formatReset(seven.resets_at)}`,
-    `monthly: max ${formatFlows(monthly.max_flows)} flows`,
+    formatRollingSummary(theme, "5h", detail.quota_5_hour, FIVE_HOUR_MS, nowMs, false),
+    formatRollingSummary(theme, "7d", detail.quota_7_day, SEVEN_DAY_MS, nowMs, true),
+    `monthly: max ${formatFlows(detail.quota_monthly.max_flows)} flows`,
   ].join("\n");
 }
