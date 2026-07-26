@@ -154,18 +154,79 @@ export function formatTimeUntilReset(resetsAt: string | null, nowMs: number = Da
   return `${minutes}m`;
 }
 
-function formatRollingSummary(
+function visibleWidth(text: string): number {
+  return text.replace(/\x1b\[[0-9;]*m/g, "").length;
+}
+
+function padVisible(text: string, width: number): string {
+  return text + " ".repeat(Math.max(0, width - visibleWidth(text)));
+}
+
+type QuotaTableRow = {
+  window: string;
+  flows: string;
+  left: string;
+  pacePlain: string;
+  paceColored: string;
+  resetsIn: string;
+};
+
+function buildQuotaTableRow(
   theme: Theme,
   label: string,
   window: RollingQuotaWindow,
   windowMs: number,
   nowMs: number,
   excludeSleep: boolean,
-): string {
+): QuotaTableRow {
   const used = usagePercent(window.usage_percentage);
   const expected = expectedUsagePercent(window.resets_at, windowMs, nowMs, { excludeSleep });
-  const pace = colorPaceMark(theme, used, expected, formatUsageAgainstExpected(used, expected));
-  return `${label}: ${formatFlows(window.used_flows)} / ${formatFlows(window.max_flows)} flows (${formatFlows(window.remaining_flows)} left), ${pace}, resets in ${formatTimeUntilReset(window.resets_at, nowMs)}`;
+  const pacePlain = formatUsageAgainstExpected(used, expected);
+  return {
+    window: label,
+    flows: `${formatFlows(window.used_flows)} / ${formatFlows(window.max_flows)}`,
+    left: formatFlows(window.remaining_flows),
+    pacePlain,
+    paceColored: colorPaceMark(theme, used, expected, pacePlain),
+    resetsIn: formatTimeUntilReset(window.resets_at, nowMs),
+  };
+}
+
+function formatQuotaTable(theme: Theme, detail: SubscriptionDetail, nowMs: number): string {
+  const rows = [
+    buildQuotaTableRow(theme, "5h", detail.quota_5_hour, FIVE_HOUR_MS, nowMs, false),
+    buildQuotaTableRow(theme, "7d", detail.quota_7_day, SEVEN_DAY_MS, nowMs, true),
+  ];
+
+  const colWindow = Math.max(6, ...rows.map((row) => row.window.length));
+  const colFlows = Math.max(5, ...rows.map((row) => row.flows.length));
+  const colLeft = Math.max(4, ...rows.map((row) => row.left.length));
+  const colPace = Math.max(4, ...rows.map((row) => row.pacePlain.length));
+  const colReset = Math.max(9, ...rows.map((row) => row.resetsIn.length));
+
+  const header = theme.fg(
+    "dim",
+    [
+      padVisible("window", colWindow),
+      padVisible("flows", colFlows),
+      padVisible("left", colLeft),
+      padVisible("pace", colPace),
+      padVisible("resets in", colReset),
+    ].join("  "),
+  );
+
+  const body = rows.map((row) => {
+    const cells = [
+      theme.fg("text", padVisible(row.window, colWindow)),
+      theme.fg("text", padVisible(row.flows, colFlows)),
+      theme.fg("text", padVisible(row.left, colLeft)),
+      padVisible(row.paceColored, colPace),
+      theme.fg("text", padVisible(row.resetsIn, colReset)),
+    ];
+    return cells.join("  ");
+  });
+
+  return [header, ...body].join("\n");
 }
 
 export function formatOpsSummary(
@@ -173,11 +234,9 @@ export function formatOpsSummary(
   theme: Theme,
   nowMs: number = Date.now(),
 ): string {
-  return [
-    `plan: ${detail.plan.tier}`,
-    `status: ${detail.account_status}`,
-    formatRollingSummary(theme, "5h", detail.quota_5_hour, FIVE_HOUR_MS, nowMs, false),
-    formatRollingSummary(theme, "7d", detail.quota_7_day, SEVEN_DAY_MS, nowMs, true),
-    `monthly: max ${formatFlows(detail.quota_monthly.max_flows)} flows`,
-  ].join("\n");
+  const overview = theme.fg(
+    "text",
+    `plan: ${detail.plan.tier} · status: ${detail.account_status} · monthly: max ${formatFlows(detail.quota_monthly.max_flows)} flows`,
+  );
+  return `${overview}\n\n${formatQuotaTable(theme, detail, nowMs)}`;
 }
